@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleece Check — The Mudlark Index</title>
+<style>
+  body { background:#101010; color:#e8e2d4; font-family: Georgia, 'Times New Roman', serif; margin:0; padding:24px 16px 64px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 24px; letter-spacing: 2px; }
+  label { display:block; margin: 16px 0 4px; color:#b8ad93; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+  input, select { width: 100%; padding: 10px; background:#181611; border:1px solid #3a352a; color:#e8e2d4; font-size: 16px; box-sizing: border-box; }
+  button { margin-top: 22px; width: 100%; padding: 12px; background:#d8b25c; color:#101010; border:0; font-size: 16px; letter-spacing: 1px; cursor: pointer; }
+  .out { background:#181611; border:1px solid #3a352a; padding: 14px 16px; margin-top: 24px; line-height: 1.65; font-size: 15px; display:none; }
+  a { color:#d8b25c; }
+  .note { color:#b8ad93; font-size: 13px; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FLEECE CHECK</h1>
+  <p class="note">Type in any listing: its price, its weight in grams, its karat. We do the melt math and tell you where the price sits. No seller names are stored or judged here. Day one answer is melt math only, until approved price bands exist for your piece.</p>
+  <label>Price (USD)</label>
+  <input id="price" type="number" min="0" step="0.01" placeholder="5170">
+  <label>Weight (grams)</label>
+  <input id="grams" type="number" min="0" step="0.01" placeholder="27.3">
+  <label>Karat</label>
+  <select id="karat">
+    <option value="0.375">9k</option>
+    <option value="0.417">10k</option>
+    <option value="0.585" selected>14k</option>
+    <option value="0.750">18k</option>
+    <option value="0.875">21k</option>
+    <option value="0.916">22k</option>
+    <option value="0.999">24k</option>
+  </select>
+  <label>Gold spot (USD per troy ounce)</label>
+  <input id="spot" type="number" min="0" step="1" value="3610">
+  <label>Stones in the weight?</label>
+  <select id="stones"><option value="no" selected>No stones, or weight is metal only</option><option value="yes">Yes, the weight includes stones</option></select>
+  <button onclick="run()">CHECK IT</button>
+  <div class="out" id="out"></div>
+  <p class="note" style="margin-top:28px"><a href="index.html">Back to the chain table</a></p>
+</div>
+<script>
+function run() {
+  var price = parseFloat(document.getElementById('price').value);
+  var grams = parseFloat(document.getElementById('grams').value);
+  var purity = parseFloat(document.getElementById('karat').value);
+  var spot = parseFloat(document.getElementById('spot').value);
+  var stones = document.getElementById('stones').value;
+  var out = document.getElementById('out');
+  out.style.display = 'block';
+  if (!(price > 0) || !(grams > 0) || !(spot > 0)) { out.innerHTML = 'Cannot judge. Price, weight, and spot all have to be real numbers.'; return; }
+  if (stones === 'yes') { out.innerHTML = 'Cannot judge. Stones are inside that weight, so the gold math would lie. Get a metal-only weight, or have the piece weighed and the stones estimated out.'; return; }
+  var meltPerGram = spot / 31.1035 * purity;
+  var melt = meltPerGram * grams;
+  var perGram = price / grams;
+  var premium = (perGram / meltPerGram - 1) * 100;
+  var msg = 'That piece holds <strong>$' + melt.toFixed(2) + '</strong> of gold at melt. ' +
+    'The ask is <strong>$' + perGram.toFixed(2) + ' per gram</strong>, which is <strong>' +
+    (premium >= 0 ? '+' : '') + premium.toFixed(1) + '% over melt</strong>. ';
+  if (premium < -10) { msg += 'More than 10% below melt is a hold sign: likely plated, mis-weighed, or mis-stamped. Do not buy it on a listing photo.'; }
+  else if (premium < 15) { msg += 'That is board and trade territory. Very few retail sellers live here.'; }
+  else if (premium < 60) { msg += 'That is pawn, estate, and honest discount territory.'; }
+  else if (premium < 110) { msg += 'That is normal US online retail territory.'; }
+  else { msg += 'That is district and brand territory. The metal is not what you are paying for up there.'; }
+  msg += ' Melt math only: approved lane bands for this piece are not published yet, so this verdict grades the number, not the seller.';
+  out.innerHTML = msg;
+}
+</script>
+</body>
+</html>
