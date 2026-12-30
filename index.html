@@ -238,7 +238,9 @@ function search(push){
   if(push){const u=new URLSearchParams(); if(q)u.set('q',q); if($('build').value!=='All')u.set('build',$('build').value); try{history.replaceState(null,'',location.pathname+(u+''?'?'+u:''))}catch(e){}}
 }
 fillControls(); $('q').value=qs.get('q')||''; search();
-$('find').addEventListener('submit',e=>{e.preventDefault();search(true)});
+$('find').addEventListener('submit',e=>{e.preventDefault();search(true);setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),60)});
+let qt; $('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>search(false),200)});
+$('q').addEventListener('change',()=>search(false));
 $('build').addEventListener('change',()=>search(true));
 $('lane').addEventListener('change',draw); $('off').addEventListener('change',draw); $('grams').addEventListener('input',drawNumber);
 $('sort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;$('sort').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
